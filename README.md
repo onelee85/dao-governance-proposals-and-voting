@@ -1,211 +1,113 @@
-# 🏗 Scaffold-ETH 2
+# DAO 治理提案与投票系统
 
-<h4 align="center">
-  <a href="https://docs.scaffoldeth.io">Documentation</a> |
-  <a href="https://scaffoldeth.io">Website</a>
-</h4>
+## 项目概述
 
-🧪 An open-source, up-to-date toolkit for building decentralized applications (dapps) on the Ethereum blockchain. It's designed to make it easier for developers to create and deploy smart contracts and build user interfaces that interact with those contracts.
+在一个人人被大型企业控制的反乌托邦未来，一群勇敢的技术人员和活动家组成了一个名为**去中心化抵抗组织**（The Decentralized Resistance）的地下运动。他们的使命是创建一个由人民治理的新社会，摆脱企业霸主的暴政。他们相信区块链技术是建立公平透明治理系统的关键。
 
-⚙️ Built using NextJS, RainbowKit, Foundry, Wagmi, Viem, and Typescript.
+作为**去中心化抵抗组织**的核心开发者，你的任务是创建能够使这个新社会蓬勃发展的智能合约。
 
-- ✅ **Contract Hot Reload**: Your frontend auto-adapts to your smart contract as you edit it.
-- 🪝 **[Custom hooks](https://docs.scaffoldeth.io/hooks/)**: Collection of React hooks wrapper around [wagmi](https://wagmi.sh/) to simplify interactions with smart contracts with typescript autocompletion.
-- 🧱 [**Components**](https://docs.scaffoldeth.io/components/): Collection of common web3 components to quickly build your frontend.
-- 🔥 **Burner Wallet & Local Faucet**: Quickly test your application with a burner wallet and local faucet.
-- 🔐 **Integration with Wallet Providers**: Connect to different wallet providers and interact with the Ethereum network.
+## 技术栈
 
-![Debug Contracts tab](https://github.com/scaffold-eth/scaffold-eth-2/assets/55535804/b237af0c-5027-4849-a5c1-2e31495cccb1)
+本项目基于 Scaffold-ETH 2 构建，使用以下技术：
 
-## Requirements
+- [NextJS](https://nextjs.org/)
+- [RainbowKit](https://www.rainbowkit.com/)
+- [Foundry](https://book.getfoundry.sh/)
+- [Wagmi](https://wagmi.sh/)
+- [Viem](https://viem.sh/)
+- [Solidity](https://docs.soliditylang.org/)
 
-Before you begin, you need to install the following tools:
+## 项目结构
+
+```
+packages/
+├── foundry/          # 智能合约部分
+│   ├── contracts/    # Solidity智能合约
+│   ├── scripts/      # 部署脚本
+│   └── test/         # 合约测试
+└── nextjs/           # 前端应用
+    ├── app/          # Next.js应用路由
+    ├── components/   # React组件
+    └── hooks/        # 自定义React hooks
+```
+
+## 挑战描述
+
+**去中心化抵抗组织**持续发展壮大，希望建立一个系统，让任何成员（代币持有者）都能提出新想法，社区可以对这些想法进行投票。
+
+你将从 `packages/foundry/contracts/Governance.sol` 开始任务，运用你的 Solidity 技能帮助**去中心化抵抗组织**有效治理自身。
+
+## 功能要求
+
+你需要实现以下治理功能：
+
+1. 提案创建
+2. 社区投票
+3. 提案执行
+4. 代币加权投票机制
+
+## 快速开始
+
+### 环境要求
+
+在开始之前，需要安装以下工具：
 
 - [Node (>= v20.18.3)](https://nodejs.org/en/download/)
-- Yarn ([v1](https://classic.yarnpkg.com/en/docs/install/) or [v2+](https://yarnpkg.com/getting-started/install))
+- Yarn ([v1](https://classic.yarnpkg.com/en/docs/install/) 或 [v2+](https://yarnpkg.com/getting-started/install))
 - [Git](https://git-scm.com/downloads)
+- [Foundry](https://book.getfoundry.sh/getting-started/installation)
 
-# DAO governance proposals and Voting - ETH Tech Tree
+### 安装步骤
 
-In a dystopian future where mega-corporations have seized control over all aspects of life, a brave group of technologists and activists form an underground movement known as **_The Decentralized Resistance_**. Their mission is to create a new society governed by the people, free from the tyranny of corporate overlords. They believe that blockchain technology holds the key to building a fair and transparent governance system. As a key developer in **_The Decentralized Resistance_**, you are tasked with creating the smart contracts that will enable this new society to thrive.
-
-## Challenge Description
-
-**_The Decentralized Resistance_** has continued to grow and would like to build a system where any member (token holder) can propose new ideas and the community can then vote on that idea.
-
-You will start your task in `packages/foundry/contracts/Governance.sol`. Use your Solidity skills to enable **_The Decentralized Resistance_** to govern itself effectively! 
-
-### Step 1
-Notice the `DecentralizedResistanceToken.sol` contract. This contract is the ERC20 token that members hold and use to vote. Their vote weight is determined by the quantity of tokens they hold.
-
-Start by defining a contract with the name `Governance`.
-
-The constructor should receive an address representing the "DRT" token and a uint256 representing the time period for which a proposal vote will be open. Those parameters should set the value of state variables inside the contract for later use.
-
----
-
-<details markdown='1'>
-<summary>🔎 Hint</summary>
-
-```solidity
-  contract Governance {
-    ...
-    constructor(address _tokenAddress, uint256 _votingPeriod) {
-        // "token" and "votingPeriod" state variables should be defined somewhere in the contract
-        token = _tokenAddress;
-        votingPeriod =  _votingPeriod;
-    }
-    ...
-  }
-```
-</details>
-
----
-
-### Step 2
-Define a function called `propose` that receives a string as a parameter. The string represents the title of the proposal. Create a proposal in whatever way you see fit.
-
-You will likely need to return to this method later when you grapple more constraints. 
-
-***Assumptions***
-- Proposals should have a set deadline based on the votingPeriod (set in the constructor).
-- Only one proposal can be active at any point in time - no overlapping vote periods.
-- However, it is fine to queue the next proposal but no more than one proposal should be in the queue at any time.
-- Emits an event called `ProposalCreated(uint proposalId, string title, uint votingDeadline, address creator)` with the proposalId, title, voting deadline and the creator address.
-- The function should a unique proposalId that can be used to query the proposal later.
-
-### Step 3
-Define a view function called `getProposal` that receives a uint. The uint represents unique id of the proposal.
-
-This function should return that proposals title, deadline and creator address.
-
----
-
-<details markdown='1'>
-<summary>🔎 Hint</summary>
-This highly depends on how you are storing your proposal data but just make sure the function returns a tuple like this:
-
-```solidity
-    function getProposal(uint id) public view returns (string memory title, uint deadline, address creator) {
-        // Set values for title, deadline and creator however you like
-    }
-```
-</details>
-
----
-
-### Step 4
-Define a function called `vote` that receives a uint8 as a parameter. The uint8 represents whether the caller is voting "Against", "For" or "Abstain" on the proposal. The uint8 should match the following:
-
-"Against" = 0
-"For" = 1
-"Abstain" = 2
-
-"Abstain" is a nice thing to have because members can signal they are active participants in the governance process without having to feel the need to have a strong opinion for or against each proposal.
-
-***Assumptions***
-- Revert if caller doesn't have any "DRT" tokens.
-- Revert if there is no active proposal.
-- Revert if the caller has already voted.
-- The caller's token balance should be counted towards their outcome, "For", "Against" or simply "Abstaining" the proposal. For instance, if Sam holds 10 tokens and votes against the proposal then the proposal should have 10 votes added to the "Against" outcome.
-- Emits an event called `VoteCasted(uint proposalId, address voter, uint8 vote, uint256 weight)`.
-
----
-
-<details markdown='1'>
-<summary>🔎 Hint</summary>
-In light of the idea of an active and queued proposal existing you might find it helpful to check if the active proposal is still within the deadline and if not, set the queued proposal as the new active proposal. This might need to happen from more than one function in your contract...
-</details>
-
----
-
-### Step 5
-Back to the `DecentralizedResistanceToken`. It has already been set to call a method that doesn't yet exist on your new contract that is meant to remove votes for a token holder any time they transfer tokens. This guarantees a voter can't use the same tokens to vote from different wallet addresses.
-
-Define a function called `removeVotes(address from)` that receives an address. The function should completely remove that addresses votes from the active proposal so that it is as if they never voted. This should not impact votes they had for past proposals.
-***Assumptions***
-- This method should revert if it isn't being called by the token contract.
-- The address should be able to call the voting contract to vote again with their new balance. 
-- It should emit a new event called `VotesRemoved(address voter, uint8 vote, uint256 weight)` for the address, their type of vote that was removed and their token weight.
-
----
-
-<details markdown='1'>
-<summary>🔎 Hint</summary>
-You can find the number of votes to remove by checking their token balance as this is called before moving them. You may need to update the `vote` function with a way to track which way the address voted so you know which to remove the votes from.
-</details>
-
----
-
-### Step 6
-The last step is we need to be able to call a function to get the result of the vote.
-
-Define a view function called `getResult` that receives a uint representing the proposal id for which you want the result.
-
-This function should revert if the vote period is not over yet. It should return true or false depending on whether a simple majority is reached:`votesFor > votesAgainst`. Abstaining votes have no effect on the outcome.
-
-## Testing Your Progress
-Use your skills to build out the above requirements in whatever way you choose. You are encouraged to run tests periodically to visualize your progress.
-
-Run tests using `yarn foundry:test` to run a set of tests against the contract code. Initially you will see build errors but as you complete the requirements you will start to pass tests. If you struggle to understand why some tests are returning errors then you might find it useful to run the command with the extra logging verbosity flag `-vvvv` (`yarn foundry:test -vvvv`) as this will show you very detailed information about where tests are failing. Learn how to read the traces [here](https://book.getfoundry.sh/forge/traces). You can also use the `--match-test "TestName"` flag to only run a single test. Of course you can chain both to include a higher verbosity and only run a specific test by including both flags `yarn foundry:test -vvvv --match-test "TestName"`. You will also see we have included an import of `console2.sol` which allows you to use `console.log()` type functionality inside your contracts to know what a value is at a specific time of execution. You can read more about how to use that at [FoundryBook](https://book.getfoundry.sh/reference/forge-std/console-log).
-
-For a more "hands on" approach you can try testing your contract with the provided front end interface by running the following:
 ```bash
-  yarn chain
+# 克隆项目
+git clone <repository-url>
+
+# 安装依赖
+yarn install
+
+# 启动本地网络
+yarn chain
+
+# 部署合约（在新终端）
+yarn deploy
+
+# 启动前端应用（在新终端）
+yarn start
 ```
-in a second terminal deploy your contract:
-```bash
-  yarn deploy
-```
-in a third terminal start the NextJS front end:
-```bash
-  yarn start
-```
 
-## Solved! (Final Steps)
-Once you have a working solution and all the tests are passing your next move is to deploy your lovely contract to a supported testnet. See the list of [supported testnets](https://github.com/BuidlGuidl/eth-tech-tree-backend/blob/12799cc95950ee3bd8d523b8d2d2e2f05f131268/packages/server/utils/config.ts#L21).
+## 智能合约说明
 
-### Setting up your wallet (if you haven't already)
-First you will need to generate an account. **You can skip this step if you have already created a keystore on your machine. Keystores are located in `~/.foundry/keystores`**
-```bash
-  yarn generate
-```
-You can optionally give your new account a name be passing it in like so: `yarn generate NAME-FOR-ACCOUNT`. The default is `scaffold-eth-custom`.
+### 核心合约
 
-You will be prompted for a password to encrypt your newly created keystore. Make sure you choose a [good one](https://xkcd.com/936/) if you intend to use your new account for more than testnet funds.
+1. `DecentralizedResistanceToken.sol` - 治理代币合约
+2. `Governance.sol` - 核心治理合约（需要你完成）
 
-Now you need to update `packages/foundry/.env` so that `ETH_KEYSTORE_ACCOUNT` = your new account name ("scaffold-eth-custom" if you didn't specify otherwise).
+### 主要功能
 
-Now you are ready to send some testnet funds to your new account.
-Run the following to view your new address and balances across several networks.
-```bash
-  yarn account
-```
-To fund your account on your chosen testnet (e.g., Sepolia), search for a testnet faucet or ask around in onchain developer groups who are usually more than willing to share. Send the funds to your wallet address and run `yarn account` again to verify the funds show in your balance on that network.
+- **代币分发** - 为抵抗组织成员提供治理代币
+- **提案系统** - 允许代币持有者创建和提交提案
+- **投票机制** - 基于代币持有量的加权投票
+- **提案执行** - 通过的提案可以被执行
 
-### Deploying your contract
-Sepolia is used below as an example. The ETH Tech Tree supports multiple testnets; see the list of [supported testnets](https://github.com/BuidlGuidl/eth-tech-tree-backend/blob/12799cc95950ee3bd8d523b8d2d2e2f05f131268/packages/server/utils/config.ts#L21). Replace `sepolia` with your chosen supported network in the commands.
+## 开发指南
 
-Once you have confirmed your balance on your chosen network you can run this command to deploy your contract.
-```bash
-  yarn deploy --network sepolia
-```
-Now you need to verify it on the Sepolia Etherscan (or the explorer for your chosen network).
-```bash
-  yarn verify --network sepolia
-```
-Copy your deployed contract address from your console and paste it in at a block explorer for your chosen network. You should see a green checkmark on the "Contract" tab showing that the source code has been verified.
+### 合约开发
 
-Now you can return to the ETH Tech Tree CLI, navigate to this challenge in the tree and submit your deployed contract address. Congratulations!
+1. 在 `packages/foundry/contracts/Governance.sol` 中实现治理逻辑
+2. 使用 `forge test` 运行测试
+3. 使用 `forge script` 部署合约
 
-## Documentation
+### 前端开发
 
-Visit our [docs](https://docs.scaffoldeth.io) to learn how to start building with Scaffold-ETH 2.
+1. 前端应用会自动适应智能合约的更改
+2. 使用自定义 hooks 与合约交互
+3. 利用预构建的 web3 组件快速开发
 
-To know more about its features, check out our [website](https://scaffoldeth.io).
+## 贡献指南
 
-## Contributing to Scaffold-ETH 2
+我们欢迎任何形式的贡献！请参考 [CONTRIBUTING.md](CONTRIBUTING.md) 了解详细信息。
 
-We welcome contributions to Scaffold-ETH 2!
+## 许可证
 
-Please see [CONTRIBUTING.MD](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/CONTRIBUTING.md) for more information and guidelines for contributing to Scaffold-ETH 2.
+本项目基于 MIT 许可证开源。
